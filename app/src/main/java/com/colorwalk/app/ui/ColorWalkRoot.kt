@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,6 +61,9 @@ import com.colorwalk.app.ui.theme.Neutral200
 import com.colorwalk.app.ui.theme.Neutral700
 import com.colorwalk.app.ui.theme.Paper
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * 앱 전체 루트: 상단 앱바 + 좌측 드로어 + 5개 뷰 + 토스트 + 상세 모달
@@ -161,10 +163,7 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                             }
                         },
                         actions = {
-                            UnlockBadge(
-                                unlocked = state.isAllUnlocked,
-                                progress = state.baseProgress
-                            )
+                            DateBadge(date = state.currentDate)
                             Spacer(modifier = Modifier.width(12.dp))
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -261,20 +260,20 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
     }
 }
 
-/** 상단 우측 해금 진행 배지 (0/7일 · 31색 해금됨) */
+/** 상단 우측 날짜 배지 */
 @Composable
-private fun UnlockBadge(unlocked: Boolean, progress: Int) {
+private fun DateBadge(date: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (unlocked) InkDark else Neutral200.copy(alpha = 0.8f))
+            .background(Neutral200.copy(alpha = 0.8f))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(
-            text = if (unlocked) "31색 해금됨" else "${progress}/7일",
+            text = LocalDate.parse(date).format(DateTimeFormatter.ofPattern("yy.MM.dd", Locale.ROOT)),
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (unlocked) Color.White else Neutral700
+            color = Neutral700
         )
     }
 }
