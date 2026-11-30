@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ColorWalk</string>
+    <string name="app_tagline">오늘의 색을 걷다</string>
+
+    <string name="nav_my_colors">My Colors</string>
+    <string name="nav_achievements">업적</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="reveal_title_today">TODAY\'s</string>
+    <string name="reveal_button_check">Check!</string>
+    <string name="reveal_description">오늘 산책하며 수집할 색깔을 뽑아보세요.</string>
+
+    <string name="frame_button_complete">완성</string>
+    <string name="frame_button_recomplete">다시 완성하기 (업데이트)</string>
+    <string name="frame_button_save">사진으로 저장</string>
+    <string name="frame_button_share">SNS에 공유</string>
+
+    <string name="cd_open_menu">메뉴 열기</string>
+    <string name="cd_close">닫기</string>
+    <string name="cd_color_dot">오늘의 색</string>
+</resources>

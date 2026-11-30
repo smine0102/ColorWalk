@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 기준 팔레트 -->
+    <color name="paper">#FAF9F6</color>
+    <color name="ink_dark">#1E1E1E</color>
+    <color name="border_soft">#E5E2DC</color>
+    <color name="stage_background">#F0EEE9</color>
+
+    <!-- 적응형 런처 아이콘 배경 -->
+    <color name="ic_launcher_background">#FAF9F6</color>
+</resources>

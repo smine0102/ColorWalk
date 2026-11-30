@@ -1,0 +1,38 @@
+# Gradle
+*.iml
+.gradle/
+.kotlin/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Android Studio / IntelliJ
+*.hprof
+*.jks
+*.keystore
+.idea/
+*.ipr
+*.iws
+out/
+
+# 빌드 산출물
+build/
+app/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+release/
+
+# 로그 및 임시 파일
+*.log
+*.tmp
+*.swp

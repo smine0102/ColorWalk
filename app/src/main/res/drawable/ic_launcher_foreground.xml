@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ColorWalk 런처 아이콘 전경: 2x2 컬러 견본 타일 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M35,28 L45,28 A7,7 0 0 1 52,35 L52,45 A7,7 0 0 1 45,52 L35,52 A7,7 0 0 1 28,45 L28,35 A7,7 0 0 1 35,28 Z" />
+    <path
+        android:fillColor="#FDD835"
+        android:pathData="M63,28 L73,28 A7,7 0 0 1 80,35 L80,45 A7,7 0 0 1 73,52 L63,52 A7,7 0 0 1 56,45 L56,35 A7,7 0 0 1 63,28 Z" />
+    <path
+        android:fillColor="#43A047"
+        android:pathData="M35,56 L45,56 A7,7 0 0 1 52,63 L52,73 A7,7 0 0 1 45,80 L35,80 A7,7 0 0 1 28,73 L28,63 A7,7 0 0 1 35,56 Z" />
+    <path
+        android:fillColor="#1E88E5"
+        android:pathData="M63,56 L73,56 A7,7 0 0 1 80,63 L80,73 A7,7 0 0 1 73,80 L63,80 A7,7 0 0 1 56,73 L56,63 A7,7 0 0 1 63,56 Z" />
+
+</vector>

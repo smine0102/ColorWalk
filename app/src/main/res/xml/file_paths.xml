@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 카메라 촬영 임시 파일 -->
+    <cache-path
+        name="camera"
+        path="camera/" />
+    <!-- SNS 공유용 임시 파일 -->
+    <cache-path
+        name="shared"
+        path="shared/" />
+    <!-- 내부 저장소의 촬영 사진 -->
+    <files-path
+        name="photos"
+        path="photos/" />
+    <!-- 내부 저장소의 완성된 3x3 프레임 이미지 -->
+    <files-path
+        name="composites"
+        path="composites/" />
+</paths>
