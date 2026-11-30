@@ -190,10 +190,19 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun updateCell(index: Int, cell: CellData?) {
         if (index !in 0..8) return
+        val previous = state.cells.getOrNull(index)
         val cells = state.cells.toMutableList()
         cells[index] = cell
         state = state.copy(cells = cells)
         repository.save(state)
+
+        // 교체/비우기로 더 이상 쓰이지 않는 사진 파일 정리
+        val oldPath = previous?.imagePath
+        if (oldPath != null && oldPath != cell?.imagePath) {
+            viewModelScope.launch(Dispatchers.IO) {
+                runCatching { File(oldPath).delete() }
+            }
+        }
     }
 
     // ------------------------------------------------------------- 완성/저장/공유
@@ -209,6 +218,7 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
         val cards = state.cells
         val date = state.currentDate
         val swatchHex = todayColor.hex
+        val previousPath = state.todayCard?.imagePath
 
         viewModelScope.launch {
             isBusy = true
@@ -224,6 +234,11 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
                 state = outcome.state
                 repository.save(state)
                 message = outcome.message
+
+                // 재완성으로 교체된 이전 합성 이미지 삭제
+                if (previousPath != null && previousPath != target.absolutePath) {
+                    withContext(Dispatchers.IO) { runCatching { File(previousPath).delete() } }
+                }
             } else {
                 message = "이미지를 완성하지 못했습니다. 다시 시도해 주세요."
             }

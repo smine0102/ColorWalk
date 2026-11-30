@@ -42,9 +42,9 @@ class ImageStore(private val context: Context) {
         return File(dir, fileName)
     }
 
-    /** 완성 이미지 파일 경로 (같은 날 재완성 시 덮어씀) */
+    /** 완성 이미지 파일 경로 (재완성 시에도 항상 새 파일 — 이미지 캐시가 섞이지 않도록) */
     fun compositeFile(date: String, colorId: String): File =
-        File(compositesDir, "${date}_$colorId.png")
+        File(compositesDir, "${date}_${colorId}_${System.currentTimeMillis()}.png")
 
     /** 테스트용 샘플 카드 파일 */
     fun sampleCompositeFile(): File =
