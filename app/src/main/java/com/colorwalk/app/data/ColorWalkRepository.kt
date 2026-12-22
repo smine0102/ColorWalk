@@ -153,6 +153,8 @@ class ColorWalkRepository(private val context: Context) {
      */
     fun completeFrame(state: ColorWalkState, compositePath: String): CompleteOutcome {
         var s = state
+        val count = s.cells.count { it != null }
+        if (count == 0) return CompleteOutcome(s, "사진을 한 장 이상 넣어 주세요.")
         val colorId = s.todayColorId ?: return CompleteOutcome(s, "오늘의 컬러가 아직 없습니다.")
         val colorSpec = ColorPalette.byId(colorId)
 
@@ -179,7 +181,8 @@ class ColorWalkRepository(private val context: Context) {
             id = "${s.currentDate}_$colorId",
             colorId = colorId,
             date = s.currentDate,
-            imagePath = compositePath
+            imagePath = compositePath,
+            minPhotoCount = minOf(count, s.todayCard?.minPhotoCount ?: count)
         )
         val existingIndex = s.completedCards.indexOfFirst {
             it.date == s.currentDate && it.colorId == colorId
@@ -264,6 +267,7 @@ class ColorWalkRepository(private val context: Context) {
                             put("colorId", card.colorId)
                             put("date", card.date)
                             put("imagePath", card.imagePath)
+                            card.minPhotoCount?.let { put("minPhotoCount", it) }
                         }
                     )
                 }
@@ -304,7 +308,8 @@ class ColorWalkRepository(private val context: Context) {
                         id = card.optString("id", "${card.optString("date")}_$colorId"),
                         colorId = colorId,
                         date = card.optString("date", ""),
-                        imagePath = imagePath
+                        imagePath = imagePath,
+                        minPhotoCount = card.optInt("minPhotoCount", -1).takeIf { it in 0..9 }
                     )
                 )
             }

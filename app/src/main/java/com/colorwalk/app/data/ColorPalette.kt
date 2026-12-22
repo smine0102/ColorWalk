@@ -18,7 +18,7 @@ data class ColorSpec(
     val isBase: Boolean
 ) {
     /** Compose에서 바로 쓸 수 있는 Color 값 */
-    val color: Color = Color(android.graphics.Color.parseColor(hex))
+    val color: Color get() = Color(android.graphics.Color.parseColor(hex))
 }
 
 /** 31색 전체 팔레트 (프로토타입 COLOR_PALETTE 와 동일한 순서/값) */

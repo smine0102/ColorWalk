@@ -1,6 +1,9 @@
 package com.colorwalk.app.ui
 
 import android.app.Application
+import com.colorwalk.app.data.achievements
+import com.colorwalk.app.data.newAchievements
+import java.time.LocalDate
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -216,6 +219,10 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
             return
         }
         val cards = state.cells
+        if (cards.none { it != null }) {
+            message = "사진을 한 장 이상 넣어 주세요."
+            return
+        }
         val date = state.currentDate
         val swatchHex = todayColor.hex
         val previousPath = state.todayCard?.imagePath
@@ -229,11 +236,19 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
                 compositor.renderToFile(cards, swatchHex, target)
             }
 
-            if (rendered) {
+            if (rendered && state.currentDate == date && state.todayColorId == colorId && state.cells == cards) {
+                val today = LocalDate.parse(date)
+                val before = achievements(state.completedCards, today)
                 val outcome = repository.completeFrame(state, target.absolutePath)
                 state = outcome.state
                 repository.save(state)
-                message = outcome.message
+                val earned = newAchievements(before, achievements(state.completedCards, today))
+                message = when {
+                    earned.isEmpty() -> outcome.message
+                    !outcome.state.isAllUnlocked || "일곱 빛의 시작" !in earned ->
+                        "업적 달성 · " + earned.joinToString()
+                    else -> "31색 해금 · " + earned.joinToString()
+                }
 
                 // 재완성으로 교체된 이전 합성 이미지 삭제
                 if (previousPath != null && previousPath != target.absolutePath) {

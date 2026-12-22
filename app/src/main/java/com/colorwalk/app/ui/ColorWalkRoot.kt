@@ -219,6 +219,7 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                     )
 
                     ColorWalkScreen.Achievements -> AchievementsScreen(
+                        state = state,
                         onBack = { viewModel.goHome() }
                     )
 

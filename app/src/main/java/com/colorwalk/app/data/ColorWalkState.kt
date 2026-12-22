@@ -27,7 +27,9 @@ data class CompletedCard(
     val id: String,
     val colorId: String,
     val date: String,
-    val imagePath: String
+    val imagePath: String,
+    // 재완성해도 여백의 미를 유지한다. 기존 카드의 사진 수는 알 수 없다.
+    val minPhotoCount: Int? = null
 )
 
 /**
