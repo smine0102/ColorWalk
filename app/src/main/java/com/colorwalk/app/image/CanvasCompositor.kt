@@ -11,7 +11,7 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * 3x3 프레임(사진 칸 + 단색 견본 칸)을 한 장의 1080x1080 PNG 로 합성합니다.
+ * 3×3 또는 4×4 프레임(사진 칸 + 단색 견본 칸)을 한 장의 1080x1080 PNG 로 합성합니다.
  *
  * 프로토타입의 CANVAS_COMPOSITOR 와 동일한 좌표/비율 계산을 사용합니다.
  *  - 출력 1080x1080, 외곽 여백 24px, 칸 간격 12px, 모서리 반경 16px
@@ -23,7 +23,12 @@ class CanvasCompositor {
     fun render(cells: List<CellData?>, swatchHex: String, size: Int = OUTPUT_SIZE): Bitmap {
         val padding = 24f
         val gap = 12f
-        val cellSize = (size - padding * 2 - gap * 2) / 3f
+        val gridSize = when (cells.size) {
+            9 -> 3
+            16 -> 4
+            else -> error("Unsupported frame size: ${cells.size}")
+        }
+        val cellSize = (size - padding * 2 - gap * (gridSize - 1)) / gridSize
 
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -34,9 +39,9 @@ class CanvasCompositor {
         val clipPath = Path()
         val destination = RectF()
 
-        for (index in 0 until 9) {
-            val row = index / 3
-            val col = index % 3
+        for (index in cells.indices) {
+            val row = index / gridSize
+            val col = index % gridSize
             val x = padding + col * (cellSize + gap)
             val y = padding + row * (cellSize + gap)
 

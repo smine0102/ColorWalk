@@ -51,6 +51,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     // Compose BOM — 모든 Compose 라이브러리 버전을 한 곳에서 관리
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)

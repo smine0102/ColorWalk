@@ -44,6 +44,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.colorwalk.app.data.ColorPalette
+import com.colorwalk.app.data.MonthLayout
 import com.colorwalk.app.data.CompletedCard
 import com.colorwalk.app.ui.components.CardDetailDialog
 import com.colorwalk.app.ui.components.DrawerContent
@@ -51,6 +52,7 @@ import com.colorwalk.app.ui.components.ToastPill
 import com.colorwalk.app.ui.components.rememberGallerySaveAction
 import com.colorwalk.app.ui.screens.AchievementsScreen
 import com.colorwalk.app.ui.screens.FrameScreen
+import com.colorwalk.app.ui.screens.MonthScreen
 import com.colorwalk.app.ui.screens.MyColorsScreen
 import com.colorwalk.app.ui.screens.RevealScreen
 import com.colorwalk.app.ui.screens.SettingsScreen
@@ -62,6 +64,7 @@ import com.colorwalk.app.ui.theme.Neutral700
 import com.colorwalk.app.ui.theme.Paper
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -92,7 +95,8 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
         enabled = viewModel.screen != ColorWalkScreen.Reveal &&
             viewModel.screen != ColorWalkScreen.Frame
     ) {
-        viewModel.goHome()
+        if (viewModel.screen == ColorWalkScreen.MonthPreview) viewModel.openSettings()
+        else viewModel.goHome()
     }
 
     // 상세 모달의 갤러리 저장 (Android 8~9 권한 처리 포함)
@@ -112,9 +116,17 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
             ) {
                 DrawerContent(
                     unlockedColors = viewModel.unlockedColors,
+                    months = remember(state.completedCards, state.currentDate) {
+                        MonthLayout.availableMonths(state.completedCards, YearMonth.from(LocalDate.parse(state.currentDate)))
+                    },
+                    drawerOpen = drawerState.isOpen,
                     cardCount = { colorId -> viewModel.cardCount(colorId) },
                     onColorClick = { colorId ->
                         viewModel.openMyColors(colorId)
+                        scope.launch { drawerState.close() }
+                    },
+                    onMonth = { month ->
+                        viewModel.openMonth(month = month)
                         scope.launch { drawerState.close() }
                     },
                     onAchievements = {
@@ -200,6 +212,7 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                             viewModel.applyEdit(index, zoom, offsetX, offsetY)
                         },
                         onClearCell = { index -> viewModel.clearCell(index) },
+                        onSelectGridSize = { viewModel.selectGridSize(it) },
                         onComplete = { viewModel.completeToday() },
                         onSaveToday = { viewModel.todayCard?.let { viewModel.saveCardToGallery(it) } },
                         onShareToday = { viewModel.todayCard?.let { viewModel.shareCard(it) } },
@@ -219,7 +232,16 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                     )
 
                     ColorWalkScreen.Achievements -> AchievementsScreen(
+                        state = state,
                         onBack = { viewModel.goHome() }
+                    )
+
+                    ColorWalkScreen.Month, ColorWalkScreen.MonthPreview -> MonthScreen(
+                        state = state,
+                        demo = viewModel.screen == ColorWalkScreen.MonthPreview,
+                        initialMonth = viewModel.selectedMonth,
+                        onBack = { if (viewModel.screen == ColorWalkScreen.MonthPreview) viewModel.openSettings() else viewModel.goHome() },
+                        onMessage = { viewModel.showMessage(it) }
                     )
 
                     ColorWalkScreen.Settings -> SettingsScreen(
@@ -228,6 +250,7 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                         onNextDay = { viewModel.simulateNextDay() },
                         onUnlockAll = { viewModel.unlockAllColors() },
                         onAddSample = { viewModel.addSampleCard() },
+                        onPreviewMonth = { viewModel.openMonth(preview = true) },
                         onReset = { viewModel.resetAll() }
                     )
                 }

@@ -50,9 +50,9 @@ fun RevealScreen(
     modifier: Modifier = Modifier
 ) {
     val unlockHint = if (state.isAllUnlocked) {
-        "31색 스펙트럼이 모두 열렸습니다 · 이번 달 랜덤 컬러를 만나보세요"
+        "31색과 4×4 프레임이 열렸습니다 · 이번 달 랜덤 컬러를 만나보세요"
     } else {
-        "기본 7색 여정 (${state.baseProgress}/${ColorPalette.BASE_JOURNEY_DAYS}일 완료) · 완성 버튼을 누르면 1일 인정됩니다"
+        "기본 7색 여정 (${state.baseProgress}/${ColorPalette.BASE_JOURNEY_DAYS}일 완료) · 7색 완성 시 31색과 4×4 프레임 해금"
     }
 
     Column(

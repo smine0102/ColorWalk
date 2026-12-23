@@ -47,6 +47,7 @@ fun SettingsScreen(
     onNextDay: () -> Unit,
     onUnlockAll: () -> Unit,
     onAddSample: () -> Unit,
+    onPreviewMonth: () -> Unit,
     onReset: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -56,7 +57,7 @@ fun SettingsScreen(
         append("• 오늘의 컬러: $todayColorName\n")
         append(
             "• 7일 기본색 달성: ${state.baseProgress} / ${ColorPalette.BASE_JOURNEY_DAYS}일 " +
-                "(${if (state.isAllUnlocked) "31색 해금 완료" else "해금 진행 중"})\n"
+                "(${if (state.isAllUnlocked) "31색 및 4×4 해금 완료" else "해금 진행 중"})\n"
         )
         append("• 이번 달(${state.monthlyMonthKey}) 등장 색 수: ${state.monthlyUsedColorIds.size}개\n")
         append("• 누적 완성 프레임 수: ${state.completedCards.size}장")
@@ -154,14 +155,16 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(2.dp))
 
+            DevButton(label = "월간 콜라주 미리보기 (31장)", trailing = "보기", onClick = onPreviewMonth)
+
             DevButton(
                 label = "⏭ 다음 날로 시뮬레이션 (+1일)",
                 trailing = "→",
                 onClick = onNextDay
             )
             DevButton(
-                label = "🔓 31색 전체 즉시 해금하기",
-                trailing = "31 Colors",
+                label = "🔓 31색 + 4×4 즉시 해금하기",
+                trailing = "4×4",
                 onClick = onUnlockAll
             )
             DevButton(
