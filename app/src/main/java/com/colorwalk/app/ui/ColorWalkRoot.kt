@@ -51,6 +51,7 @@ import com.colorwalk.app.ui.components.ToastPill
 import com.colorwalk.app.ui.components.rememberGallerySaveAction
 import com.colorwalk.app.ui.screens.AchievementsScreen
 import com.colorwalk.app.ui.screens.FrameScreen
+import com.colorwalk.app.ui.screens.MonthScreen
 import com.colorwalk.app.ui.screens.MyColorsScreen
 import com.colorwalk.app.ui.screens.RevealScreen
 import com.colorwalk.app.ui.screens.SettingsScreen
@@ -92,7 +93,8 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
         enabled = viewModel.screen != ColorWalkScreen.Reveal &&
             viewModel.screen != ColorWalkScreen.Frame
     ) {
-        viewModel.goHome()
+        if (viewModel.screen == ColorWalkScreen.MonthPreview) viewModel.openSettings()
+        else viewModel.goHome()
     }
 
     // 상세 모달의 갤러리 저장 (Android 8~9 권한 처리 포함)
@@ -115,6 +117,10 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                     cardCount = { colorId -> viewModel.cardCount(colorId) },
                     onColorClick = { colorId ->
                         viewModel.openMyColors(colorId)
+                        scope.launch { drawerState.close() }
+                    },
+                    onMonth = {
+                        viewModel.openMonth()
                         scope.launch { drawerState.close() }
                     },
                     onAchievements = {
@@ -223,12 +229,20 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                         onBack = { viewModel.goHome() }
                     )
 
+                    ColorWalkScreen.Month, ColorWalkScreen.MonthPreview -> MonthScreen(
+                        state = state,
+                        demo = viewModel.screen == ColorWalkScreen.MonthPreview,
+                        onBack = { if (viewModel.screen == ColorWalkScreen.MonthPreview) viewModel.openSettings() else viewModel.goHome() },
+                        onMessage = { viewModel.showMessage(it) }
+                    )
+
                     ColorWalkScreen.Settings -> SettingsScreen(
                         state = state,
                         displayDate = viewModel.displayDate,
                         onNextDay = { viewModel.simulateNextDay() },
                         onUnlockAll = { viewModel.unlockAllColors() },
                         onAddSample = { viewModel.addSampleCard() },
+                        onPreviewMonth = { viewModel.openMonth(preview = true) },
                         onReset = { viewModel.resetAll() }
                     )
                 }

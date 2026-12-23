@@ -51,6 +51,7 @@ fun DrawerContent(
     cardCount: (String) -> Int,
     onColorClick: (String) -> Unit,
     onAchievements: () -> Unit,
+    onMonth: () -> Unit,
     onSettings: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
@@ -142,6 +143,7 @@ fun DrawerContent(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            DrawerNavItem(label = "Months of Color", onClick = onMonth)
             DrawerNavItem(label = "업적", onClick = onAchievements)
             DrawerNavItem(label = "Settings", onClick = onSettings)
         }

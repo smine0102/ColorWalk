@@ -26,7 +26,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** 앱 내부 화면 (프로토타입의 5개 뷰) */
-enum class ColorWalkScreen { Reveal, Frame, MyColors, Achievements, Settings }
+enum class ColorWalkScreen { Reveal, Frame, MyColors, Achievements, Settings, Month, MonthPreview }
 
 /**
  * ColorWalk 의 화면 상태와 모든 액션을 담당합니다.
@@ -105,6 +105,10 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
     fun openMyColors(colorId: String? = null) {
         if (colorId != null) selectedPhotobookColorId = colorId
         screen = ColorWalkScreen.MyColors
+    }
+
+    fun openMonth(preview: Boolean = false) {
+        screen = if (preview) ColorWalkScreen.MonthPreview else ColorWalkScreen.Month
     }
 
     fun openAchievements() {

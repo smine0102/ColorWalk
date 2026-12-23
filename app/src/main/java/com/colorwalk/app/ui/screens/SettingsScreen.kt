@@ -47,6 +47,7 @@ fun SettingsScreen(
     onNextDay: () -> Unit,
     onUnlockAll: () -> Unit,
     onAddSample: () -> Unit,
+    onPreviewMonth: () -> Unit,
     onReset: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -153,6 +154,8 @@ fun SettingsScreen(
             )
 
             Spacer(modifier = Modifier.height(2.dp))
+
+            DevButton(label = "월간 콜라주 미리보기 (31장)", trailing = "보기", onClick = onPreviewMonth)
 
             DevButton(
                 label = "⏭ 다음 날로 시뮬레이션 (+1일)",
