@@ -267,6 +267,7 @@ fun FrameScreen(
                                 cell = state.cells.getOrNull(index),
                                 color = colorSpec.color,
                                 onClick = { onCellTap(index) },
+                                showAddIndicator = !state.isTodayCompleted,
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)
@@ -436,6 +437,7 @@ private fun FrameCellView(
     cell: CellData?,
     color: Color,
     onClick: () -> Unit,
+    showAddIndicator: Boolean,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -457,7 +459,7 @@ private fun FrameCellView(
                         translationY = cell.offsetY * size.height
                     }
             )
-        } else {
+        } else if (showAddIndicator) {
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
