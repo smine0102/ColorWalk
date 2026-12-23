@@ -41,4 +41,17 @@ class MonthLayoutTest {
         assertEquals(1, MonthLayout.completedDays(cards, month.plusMonths(1)))
         assertTrue(MonthLayout.records(cards, month.minusMonths(1)).isEmpty())
     }
+    @Test fun archiveIncludesCalendarMonthsAcrossYears() {
+        val today = YearMonth.of(2026, 2)
+        val cards = listOf(
+            CompletedCard("1", "forest-green", "2025-12-01", "a", 1),
+            CompletedCard("sample_2", "forest-green", "2025-01-01", "b", 9),
+            CompletedCard("3", "teal", "2025-02-01", "c", 0),
+            CompletedCard("4", "teal", "2026-04-01", "d", 2)
+        )
+        assertEquals(listOf("2026-02", "2026-01", "2025-12"),
+            MonthLayout.availableMonths(cards, today).map { it.toString() })
+        assertEquals(listOf(today), MonthLayout.availableMonths(emptyList(), today))
+        assertEquals(listOf(today), MonthLayout.availableMonths(cards.drop(1), today))
+    }
 }

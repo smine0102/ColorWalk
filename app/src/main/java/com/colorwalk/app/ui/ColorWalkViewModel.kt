@@ -4,6 +4,7 @@ import android.app.Application
 import com.colorwalk.app.data.achievements
 import com.colorwalk.app.data.newAchievements
 import java.time.LocalDate
+import java.time.YearMonth
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,7 +108,11 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
         screen = ColorWalkScreen.MyColors
     }
 
-    fun openMonth(preview: Boolean = false) {
+    var selectedMonth by mutableStateOf<YearMonth?>(null)
+        private set
+
+    fun openMonth(preview: Boolean = false, month: YearMonth? = null) {
+        selectedMonth = month
         screen = if (preview) ColorWalkScreen.MonthPreview else ColorWalkScreen.Month
     }
 

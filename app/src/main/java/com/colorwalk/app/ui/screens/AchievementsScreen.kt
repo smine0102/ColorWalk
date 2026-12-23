@@ -6,6 +6,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -40,7 +44,7 @@ fun AchievementsScreen(state: ColorWalkState, onBack: () -> Unit) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("업적", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = InkDark)
+                    Text("Goals", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = InkDark)
                     Text("최종 달성  ${badges.count { it.earned != null }} / ${badges.size}",
                         fontSize = 14.sp, color = Neutral800)
                 }
@@ -56,6 +60,8 @@ fun AchievementsScreen(state: ColorWalkState, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    GoalStar(earned = badge.earned != null)
+                    Spacer(Modifier.width(9.dp))
                     Text(badge.title, Modifier.weight(1f), color = InkDark,
                         fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text(if (badge.earned != null) "✓ 달성" else "$progress / ${badge.goal}",
@@ -67,8 +73,12 @@ fun AchievementsScreen(state: ColorWalkState, onBack: () -> Unit) {
                 }
                 if (badge.stages.isNotEmpty()) {
                     badge.stages.forEach { (goal, date) ->
-                        Text(if (date == null) "${goal}개" else "✓ ${goal}개   $date",
-                            fontSize = 13.sp, color = Neutral800)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            GoalStar(earned = date != null, size = 18)
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (date == null) "${goal}개" else "${goal}개   $date",
+                                fontSize = 13.sp, color = Neutral800)
+                        }
                     }
                 } else if (badge.earned != null) {
                     Text("첫 달성  ${badge.earned}", color = Neutral800, fontSize = 13.sp)
@@ -79,5 +89,18 @@ fun AchievementsScreen(state: ColorWalkState, onBack: () -> Unit) {
             Text("‘여백의 미’는 업데이트 후 완성한 작품부터 기록돼요. 샘플 작품은 업적에 포함되지 않아요.",
                 color = Neutral800, fontSize = 13.sp, lineHeight = 20.sp)
         }
+    }
+}
+
+@Composable
+private fun GoalStar(earned: Boolean, size: Int = 30) {
+    Box(Modifier.size(size.dp), contentAlignment = Alignment.Center) {
+        if (earned) {
+            Icon(Icons.Filled.Star, contentDescription = null,
+                tint = Color(0xFFFFD965), modifier = Modifier.fillMaxSize())
+        }
+        Icon(Icons.Filled.StarBorder,
+            contentDescription = if (earned) "달성한 업적" else "미달성 업적",
+            tint = InkDark, modifier = Modifier.fillMaxSize())
     }
 }

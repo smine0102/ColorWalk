@@ -44,6 +44,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.colorwalk.app.data.ColorPalette
+import com.colorwalk.app.data.MonthLayout
 import com.colorwalk.app.data.CompletedCard
 import com.colorwalk.app.ui.components.CardDetailDialog
 import com.colorwalk.app.ui.components.DrawerContent
@@ -63,6 +64,7 @@ import com.colorwalk.app.ui.theme.Neutral700
 import com.colorwalk.app.ui.theme.Paper
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -114,13 +116,17 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
             ) {
                 DrawerContent(
                     unlockedColors = viewModel.unlockedColors,
+                    months = remember(state.completedCards, state.currentDate) {
+                        MonthLayout.availableMonths(state.completedCards, YearMonth.from(LocalDate.parse(state.currentDate)))
+                    },
+                    drawerOpen = drawerState.isOpen,
                     cardCount = { colorId -> viewModel.cardCount(colorId) },
                     onColorClick = { colorId ->
                         viewModel.openMyColors(colorId)
                         scope.launch { drawerState.close() }
                     },
-                    onMonth = {
-                        viewModel.openMonth()
+                    onMonth = { month ->
+                        viewModel.openMonth(month = month)
                         scope.launch { drawerState.close() }
                     },
                     onAchievements = {
@@ -232,6 +238,7 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                     ColorWalkScreen.Month, ColorWalkScreen.MonthPreview -> MonthScreen(
                         state = state,
                         demo = viewModel.screen == ColorWalkScreen.MonthPreview,
+                        initialMonth = viewModel.selectedMonth,
                         onBack = { if (viewModel.screen == ColorWalkScreen.MonthPreview) viewModel.openSettings() else viewModel.goHome() },
                         onMessage = { viewModel.showMessage(it) }
                     )

@@ -41,6 +41,17 @@ object MonthLayout {
         Square(p.colorId, x, y, size)
     }
 
+    /** Current month and the archive since the first real completed artwork, newest first. */
+    fun availableMonths(cards: List<CompletedCard>, current: YearMonth): List<YearMonth> {
+        val earliest = cards.asSequence()
+            .filter { !it.id.startsWith("sample_") && it.minPhotoCount != 0 && it.colorId in colorIds }
+            .mapNotNull { runCatching { YearMonth.from(LocalDate.parse(it.date)) }.getOrNull() }
+            .minOrNull()?.let { minOf(it, current) } ?: current
+        return generateSequence(current) { month ->
+            if (month > earliest) month.minusMonths(1) else null
+        }.toList()
+    }
+
     /** Most recent real artwork per color in the selected calendar month. */
     fun records(cards: List<CompletedCard>, month: YearMonth): Map<String, CompletedCard> =
         cards.asSequence()

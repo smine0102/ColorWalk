@@ -26,16 +26,16 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 @Composable
-fun MonthScreen(state: ColorWalkState, demo: Boolean, onBack: () -> Unit, onMessage: (String) -> Unit) {
+fun MonthScreen(state: ColorWalkState, demo: Boolean, initialMonth: YearMonth? = null, onBack: () -> Unit, onMessage: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val current = YearMonth.from(LocalDate.parse(state.currentDate))
     val earliest = remember(state.completedCards, current) {
-        state.completedCards.asSequence().filter { !it.id.startsWith("sample_") }
-            .mapNotNull { runCatching { YearMonth.from(LocalDate.parse(it.date)) }.getOrNull() }
-            .minOrNull()?.let { minOf(it, current) } ?: current
+        MonthLayout.availableMonths(state.completedCards, current).last()
     }
-    var month by remember(current, demo) { mutableStateOf(current) }
+    var month by remember(current, demo, initialMonth, earliest) {
+        mutableStateOf(if (demo) current else (initialMonth ?: current).coerceIn(earliest, current))
+    }
     val record = remember(state.completedCards, month) { MonthLayout.records(state.completedCards, month) }
     val days = remember(state.completedCards, month) { MonthLayout.completedDays(state.completedCards, month) }
     var busy by remember { mutableStateOf(false) }
