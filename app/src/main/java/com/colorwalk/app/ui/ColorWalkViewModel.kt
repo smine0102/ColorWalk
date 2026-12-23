@@ -200,8 +200,21 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
         updateCell(index, null)
     }
 
+    fun selectGridSize(size: Int) {
+        if (isBusy || size == state.gridSize) return
+        val updated = state.resizeGrid(size)
+        if (updated == null) {
+            message = if (size !in state.allowedGridSizes) "기본 7색을 완성하면 4×4가 해금됩니다."
+                else "3×3으로 줄이려면 사진을 9장 이하로 줄여 주세요."
+            return
+        }
+        state = updated
+        repository.save(state)
+        if (state.isTodayCompleted) message = "프레임을 변경했습니다. 다시 완성하면 새 프레임이 저장됩니다."
+    }
+
     private fun updateCell(index: Int, cell: CellData?) {
-        if (index !in 0..8) return
+        if (index !in state.cells.indices) return
         val previous = state.cells.getOrNull(index)
         val cells = state.cells.toMutableList()
         cells[index] = cell
@@ -219,7 +232,7 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
 
     // ------------------------------------------------------------- 완성/저장/공유
 
-    /** '완성' — 3x3 프레임을 1080x1080 PNG 로 합성하고 포토북에 기록합니다. */
+    /** '완성' — 선택한 프레임을 1080x1080 PNG 로 합성하고 포토북에 기록합니다. */
     fun completeToday() {
         if (isBusy) return
         val colorId = state.todayColorId
@@ -238,7 +251,7 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
 
         viewModelScope.launch {
             isBusy = true
-            message = "3×3 프레임을 한 장의 사진으로 완성하는 중..."
+            message = "${state.gridSize}×${state.gridSize} 프레임을 한 장의 사진으로 완성하는 중..."
 
             val target = withContext(Dispatchers.IO) { imageStore.compositeFile(date, colorId) }
             val rendered = withContext(Dispatchers.IO) {
@@ -247,16 +260,16 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
 
             if (rendered && state.currentDate == date && state.todayColorId == colorId && state.cells == cards) {
                 val today = LocalDate.parse(date)
+                val wasUnlocked = state.isAllUnlocked
                 val before = achievements(state.completedCards, today)
                 val outcome = repository.completeFrame(state, target.absolutePath)
                 state = outcome.state
                 repository.save(state)
                 val earned = newAchievements(before, achievements(state.completedCards, today))
                 message = when {
-                    earned.isEmpty() -> outcome.message
-                    !outcome.state.isAllUnlocked || "일곱 빛의 시작" !in earned ->
-                        "업적 달성 · " + earned.joinToString()
-                    else -> "31색 해금 · " + earned.joinToString()
+                    !wasUnlocked && outcome.state.isAllUnlocked -> outcome.message
+                    earned.isNotEmpty() -> "업적 달성 · " + earned.joinToString()
+                    else -> outcome.message
                 }
 
                 // 재완성으로 교체된 이전 합성 이미지 삭제
@@ -331,7 +344,7 @@ class ColorWalkViewModel(application: Application) : AndroidViewModel(applicatio
     fun unlockAllColors() {
         state = repository.unlockAllColors(state)
         repository.save(state)
-        message = "31색 전체 스펙트럼이 해금되었습니다!"
+        message = "31색과 4×4 프레임이 해금되었습니다!"
     }
 
     fun addSampleCard() {

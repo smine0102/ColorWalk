@@ -34,7 +34,7 @@ fun achievements(
     val basics = colors.filter { it.second.colorId in baseIds }
     val favorites = days.groupBy { it.second.colorId }.values
     val fifth = favorites.mapNotNull { it.getOrNull(4)?.first }.minOrNull()
-    val space = days.firstOrNull { (it.second.minPhotoCount ?: 9) in 1..8 }?.first
+    val space = days.firstOrNull { it.second.hasPartialFrame }?.first
 
     var streak = 0
     var week: LocalDate? = null
@@ -54,7 +54,7 @@ fun achievements(
 
     return listOf(
         Achievement("첫 번째 색", "첫 콜라주 완성", days.size, 1, days.firstOrNull()?.first),
-        Achievement("일곱 빛의 시작", "기본 7색을 모두 모아 31색 열기",
+        Achievement("일곱 빛의 시작", "기본 7색을 모두 모아 31색과 4×4 프레임 열기",
             basics.size, baseIds.size, basics.getOrNull(baseIds.size - 1)?.first),
         Achievement("나만의 팔레트", "서로 다른 15색으로 작품 완성",
             colors.size, 15, colors.getOrNull(14)?.first),

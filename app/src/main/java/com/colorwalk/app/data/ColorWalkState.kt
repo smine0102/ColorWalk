@@ -1,7 +1,7 @@
 package com.colorwalk.app.data
 
 /**
- * 3x3 프레임의 한 칸.
+ * 3×3 또는 4×4 프레임의 한 칸.
  *
  * 프로토타입은 dataURL(base64)을 localStorage에 저장했지만,
  * Android 에서는 내부 저장소 파일 경로(imagePath)만 보관합니다.
@@ -19,7 +19,7 @@ data class CellData(
 )
 
 /**
- * 완성된 3x3 프레임 카드 (My Colors 포토북의 벽돌 한 장).
+ * 완성된 프레임 카드 (My Colors 포토북의 벽돌 한 장).
  *
  * @param imagePath 내부 저장소에 저장된 합성 PNG 경로
  */
@@ -29,8 +29,14 @@ data class CompletedCard(
     val date: String,
     val imagePath: String,
     // 재완성해도 여백의 미를 유지한다. 기존 카드의 사진 수는 알 수 없다.
-    val minPhotoCount: Int? = null
-)
+    val minPhotoCount: Int? = null,
+    val gridSize: Int = 3,
+    val hadPartialFrame: Boolean? = null
+) {
+    // Older records predate the explicit flag and were always 3×3.
+    val hasPartialFrame: Boolean
+        get() = hadPartialFrame ?: ((minPhotoCount ?: (gridSize * gridSize)) in 1 until (gridSize * gridSize))
+}
 
 /**
  * 앱 전체 상태. SharedPreferences(JSON) 로 영속화됩니다.
@@ -54,11 +60,39 @@ data class ColorWalkState(
     val monthlyMonthKey: String = "",
     /** 이번 달에 이미 등장한 색상 ID 목록 (달력 기준 리셋) */
     val monthlyUsedColorIds: List<String> = emptyList(),
-    /** 현재 3x3 프레임 데이터 (항상 9칸) */
+    /** 현재 프레임 데이터 (9칸 또는 16칸) */
     val cells: List<CellData?> = List(9) { null },
     /** 완성된 프레임 기록 */
-    val completedCards: List<CompletedCard> = emptyList()
+    val completedCards: List<CompletedCard> = emptyList(),
+    val gridSize: Int = 3
 ) {
+    val allowedGridSizes: List<Int> get() = if (isAllUnlocked) listOf(3, 4) else listOf(3)
+
+    /** Return null if the requested layout would discard photos or is locked. */
+    fun resizeGrid(newSize: Int): ColorWalkState? {
+        if (newSize !in allowedGridSizes) return null
+        if (newSize == gridSize) return this
+        if (cells.count { it != null } > newSize * newSize) return null
+        val resized = MutableList<CellData?>(newSize * newSize) { null }
+        if (newSize > gridSize) {
+            cells.forEachIndexed { index, cell ->
+                resized[index / gridSize * newSize + index % gridSize] = cell
+            }
+        } else {
+            // Preserve positions in the overlapping area, then move any overflow into empty slots.
+            val overflow = mutableListOf<CellData>()
+            cells.forEachIndexed { index, cell ->
+                if (cell != null) {
+                    val row = index / gridSize
+                    val col = index % gridSize
+                    if (row < newSize && col < newSize) resized[row * newSize + col] = cell
+                    else overflow.add(cell)
+                }
+            }
+            overflow.forEach { cell -> resized[resized.indexOfFirst { it == null }] = cell }
+        }
+        return copy(cells = resized, gridSize = newSize)
+    }
     /** 해당 색상으로 완성된 카드 수 */
     fun cardCount(colorId: String): Int = completedCards.count { it.colorId == colorId }
 

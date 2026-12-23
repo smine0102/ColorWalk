@@ -98,7 +98,7 @@ class ColorWalkRepository(private val context: Context) {
                 currentDate = actualToday,
                 hasCheckedToday = false,
                 isTodayCompleted = false,
-                cells = List(9) { null }
+                cells = List(s.gridSize * s.gridSize) { null }
             )
             val (colorId, updated) = drawNextColorId(s)
             s = updated.copy(todayColorId = colorId)
@@ -182,7 +182,9 @@ class ColorWalkRepository(private val context: Context) {
             colorId = colorId,
             date = s.currentDate,
             imagePath = compositePath,
-            minPhotoCount = minOf(count, s.todayCard?.minPhotoCount ?: count)
+            minPhotoCount = minOf(count, s.todayCard?.minPhotoCount ?: count),
+            gridSize = s.gridSize,
+            hadPartialFrame = s.todayCard?.hasPartialFrame == true || count < s.gridSize * s.gridSize
         )
         val existingIndex = s.completedCards.indexOfFirst {
             it.date == s.currentDate && it.colorId == colorId
@@ -193,7 +195,7 @@ class ColorWalkRepository(private val context: Context) {
 
         val message = when {
             journeyCompleted ->
-                "🎉 7일 여정 완료! 31가지 모든 색이 해금되었습니다!"
+                "🎉 7일 여정 완료! 31색과 4×4 프레임이 해금되었습니다!"
             baseCounted ->
                 "완성되었습니다! (${s.completedBaseColorIds.size}/7일 달성)"
             else ->
@@ -236,6 +238,7 @@ class ColorWalkRepository(private val context: Context) {
         put("isTodayCompleted", s.isTodayCompleted)
         put("completedBaseColorIds", JSONArray(s.completedBaseColorIds))
         put("isAllUnlocked", s.isAllUnlocked)
+        put("gridSize", s.gridSize)
         put("monthlyMonthKey", s.monthlyMonthKey)
         put("monthlyUsedColorIds", JSONArray(s.monthlyUsedColorIds))
         put(
@@ -268,6 +271,8 @@ class ColorWalkRepository(private val context: Context) {
                             put("date", card.date)
                             put("imagePath", card.imagePath)
                             card.minPhotoCount?.let { put("minPhotoCount", it) }
+                            put("gridSize", card.gridSize)
+                            card.hadPartialFrame?.let { put("hadPartialFrame", it) }
                         }
                     )
                 }
@@ -276,11 +281,12 @@ class ColorWalkRepository(private val context: Context) {
     }
 
     private fun fromJson(o: JSONObject): ColorWalkState {
-        // 셀 9칸 복원
-        val cells = MutableList<CellData?>(9) { null }
+        // Existing installations have no gridSize key; their 3×3 data stays unchanged.
+        val gridSize = if (o.optBoolean("isAllUnlocked", false) && o.optInt("gridSize", 3) == 4) 4 else 3
+        val cells = MutableList<CellData?>(gridSize * gridSize) { null }
         val cellsJson = o.optJSONArray("cells")
         if (cellsJson != null) {
-            val count = minOf(9, cellsJson.length())
+            val count = minOf(cells.size, cellsJson.length())
             for (i in 0 until count) {
                 val cell = cellsJson.optJSONObject(i) ?: continue
                 val path = cell.optString("imagePath", "")
@@ -309,7 +315,10 @@ class ColorWalkRepository(private val context: Context) {
                         colorId = colorId,
                         date = card.optString("date", ""),
                         imagePath = imagePath,
-                        minPhotoCount = card.optInt("minPhotoCount", -1).takeIf { it in 0..9 }
+                        minPhotoCount = card.optInt("minPhotoCount", -1).takeIf { it in 0..16 },
+                        gridSize = if (card.optInt("gridSize", 3) == 4) 4 else 3,
+                        hadPartialFrame = if (card.has("hadPartialFrame") && !card.isNull("hadPartialFrame"))
+                            card.optBoolean("hadPartialFrame") else null
                     )
                 )
             }
@@ -327,7 +336,8 @@ class ColorWalkRepository(private val context: Context) {
             monthlyMonthKey = o.optString("monthlyMonthKey", monthKeyOf(today)),
             monthlyUsedColorIds = o.optJSONArray("monthlyUsedColorIds").toStringList(),
             cells = cells,
-            completedCards = cards
+            completedCards = cards,
+            gridSize = gridSize
         )
     }
 

@@ -80,7 +80,7 @@ import java.io.File
 import java.util.Locale
 
 /**
- * [VIEW B] 3x3 프레임 촬영 및 완성 화면
+ * [VIEW B] 3×3 / 4×4 프레임 촬영 및 완성 화면
  */
 @Composable
 fun FrameScreen(
@@ -93,6 +93,7 @@ fun FrameScreen(
     onCameraCaptured: (Int, File) -> Unit,
     onApplyEdit: (Int, Float, Float, Float) -> Unit,
     onClearCell: (Int) -> Unit,
+    onSelectGridSize: (Int) -> Unit,
     onComplete: () -> Unit,
     onSaveToday: () -> Unit,
     onShareToday: () -> Unit,
@@ -151,6 +152,7 @@ fun FrameScreen(
     }
 
     fun onCellTap(index: Int) {
+        if (isBusy) return
         pendingIndex = index
         if (state.cells.getOrNull(index) == null) {
             showSourceChooser = true
@@ -210,7 +212,36 @@ fun FrameScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 3x3 프레임
+        // Layout choice is available immediately after collecting the seven base colors.
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            for (size in listOf(3, 4)) {
+                val selected = state.gridSize == size
+                OutlinedButton(
+                    onClick = { onSelectGridSize(size) },
+                    enabled = !isBusy && !selected && size in state.allowedGridSizes,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = InkDark,
+                        disabledContainerColor = if (selected) InkDark else Color.Transparent,
+                        disabledContentColor = if (selected) Color.White else Neutral400
+                    )
+                ) {
+                    Text(if (size == 4 && !state.isAllUnlocked) "4×4 🔒" else "${size}×$size",
+                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        if (!state.isAllUnlocked) {
+            Text("기본 7색 완성 시 4×4 프레임 해금 (${state.baseProgress}/7)",
+                fontSize = 12.sp, color = Neutral500)
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // 선택한 프레임
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -225,13 +256,13 @@ fun FrameScreen(
                     .padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                for (row in 0 until 3) {
+                for (row in 0 until state.gridSize) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        for (col in 0 until 3) {
-                            val index = row * 3 + col
+                        for (col in 0 until state.gridSize) {
+                            val index = row * state.gridSize + col
                             FrameCellView(
                                 cell = state.cells.getOrNull(index),
                                 color = colorSpec.color,

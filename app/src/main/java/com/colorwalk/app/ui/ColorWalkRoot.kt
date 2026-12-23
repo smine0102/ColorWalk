@@ -212,6 +212,7 @@ fun ColorWalkRoot(viewModel: ColorWalkViewModel = viewModel()) {
                             viewModel.applyEdit(index, zoom, offsetX, offsetY)
                         },
                         onClearCell = { index -> viewModel.clearCell(index) },
+                        onSelectGridSize = { viewModel.selectGridSize(it) },
                         onComplete = { viewModel.completeToday() },
                         onSaveToday = { viewModel.todayCard?.let { viewModel.saveCardToGallery(it) } },
                         onShareToday = { viewModel.todayCard?.let { viewModel.shareCard(it) } },
